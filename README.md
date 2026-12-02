@@ -133,6 +133,7 @@ not for single-tenant or project-specific implementations.
 | File | Type | Description |
 |---|---|---|
 | `Get-CosmosDbDataPlaneRoleDefinitions.ps1` | Script | Reads Cosmos DB SQL data-plane role definitions with `Get-AzCosmosDBSqlRoleDefinition` and returns a compact permission view (`DataActions`, `NotDataActions`). |
+| `Assign-CosmosDbDataPlaneRoleToUser.ps1` | Script | Assigns Cosmos DB SQL data-plane role assignments to Microsoft Entra user accounts (UPN or ObjectId), idempotent and scope-aware. |
 
 ### `azure/web-platform/`
 
@@ -161,6 +162,8 @@ not for single-tenant or project-specific implementations.
 | `Assign-KeyVaultRoleToServicePrincipal.template.json` | Template | Config template for `Assign-KeyVaultRoleToServicePrincipal.ps1`. |
 | `Assign-ResourceGroupRoleToServicePrincipal.ps1` | Script | Assigns an Azure RBAC role on a resource group to a service principal. Default role: `Contributor`. Resolves SP by ObjectId, AppId, or display name. Idempotent. |
 | `Assign-ResourceGroupRoleToServicePrincipal.template.json` | Template | Config template for `Assign-ResourceGroupRoleToServicePrincipal.ps1`. |
+| `Assign-SubscriptionRoleToServicePrincipal.ps1` | Script | Assigns an Azure RBAC role at subscription scope to a service principal. Supports `-WhatIf` and skips existing assignments. |
+| `Assign-SubscriptionRoleToServicePrincipal.template.json` | Template | Config template for `Assign-SubscriptionRoleToServicePrincipal.ps1`. |
 
 ### `entra/`
 

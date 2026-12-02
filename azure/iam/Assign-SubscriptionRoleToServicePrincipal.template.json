@@ -1,0 +1,11 @@
+{
+  "context": {
+    "subscriptionId": ""
+  },
+  "principal": {
+    "displayName": "",
+    "appId": "",
+    "objectId": ""
+  },
+  "role": "Contributor"
+}

@@ -49,6 +49,51 @@ Returns a compact permission view (`DataActions`, `NotDataActions`) for each rol
 
 ---
 
+### `cosmos/Assign-CosmosDbDataPlaneRoleToUser.ps1` – Assign Cosmos DB SQL data-plane role to a user
+
+Assigns a Cosmos DB SQL data-plane role assignment to a Microsoft Entra user (UPN or ObjectId).
+The script is idempotent and does not create duplicate assignments.
+
+#### Parameters
+
+| Parameter | Description |
+|---|---|
+| `-SubscriptionId` | Optional. Sets the Azure subscription context before assignment. |
+| `-AccountName` | Cosmos DB account name. **Required.** |
+| `-ResourceGroupName` | Resource group of the Cosmos DB account. **Required.** |
+| `-Scope` | Optional. Data-plane scope. Defaults to `/`. |
+| `-RoleName` | Optional. Role name. Defaults to `Cosmos DB Built-in Data Contributor`. |
+| `-RoleDefinitionId` | Optional. Role definition ID (GUID or full resource ID). Takes precedence over `-RoleName`. |
+| `-Upn` | User principal name (e.g. `user@contoso.com`). Required when `-ObjectId` is not used. |
+| `-ObjectId` | Object ID of the user principal. Takes precedence over `-Upn`. |
+
+#### Required permissions (minimum)
+
+- `Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments/read`
+- `Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments/write`
+- `Microsoft.DocumentDB/databaseAccounts/sqlRoleDefinitions/read`
+
+#### Examples
+
+```powershell
+# Assign account-wide data contributor role by UPN
+.\azure\cosmos\Assign-CosmosDbDataPlaneRoleToUser.ps1 `
+  -SubscriptionId '<subscription-guid>' `
+  -AccountName 'cosmos-prod-001' `
+  -ResourceGroupName 'rg-data' `
+  -Upn 'user@contoso.com'
+
+# Assign data reader role on a specific container scope
+.\azure\cosmos\Assign-CosmosDbDataPlaneRoleToUser.ps1 `
+  -AccountName 'cosmos-prod-001' `
+  -ResourceGroupName 'rg-data' `
+  -ObjectId '<principal-object-id>' `
+  -RoleName 'Cosmos DB Built-in Data Reader' `
+  -Scope '/dbs/mydb/colls/mycontainer'
+```
+
+---
+
 ### `storage/Read-BlobStorageContainer.ps1` – Download all blobs from a container
 
 Lists all blobs in an Azure Blob Storage container and downloads them to a local directory.
@@ -813,6 +858,46 @@ Copy `Assign-ResourceGroupRoleToServicePrincipal.template.json`, rename to
     -ResourceGroupName 'rg-myapp' `
     -AppId '<client-id>' `
     -Role 'Reader'
+```
+
+---
+
+### `iam/Assign-SubscriptionRoleToServicePrincipal.ps1` – Assign a subscription role to a service principal
+
+Assigns an Azure RBAC role at subscription scope. An existing assignment at the
+same scope is skipped. **Subscription-level permissions apply across the
+subscription**; choose the least privileged role and scope suitable for the task.
+The default role is `Contributor`.
+
+Authenticate explicitly with `Connect-AzToolkit.ps1` or `Connect-AzAccount`.
+The caller needs `Microsoft.Authorization/roleAssignments/read` and
+`Microsoft.Authorization/roleAssignments/write` at subscription scope (for
+example, via User Access Administrator or Owner), and directory read permissions
+when resolving a service principal by AppId or display name.
+
+| Parameter | Description |
+|---|---|
+| `-ConfigPath` | Explicit path to a JSON configuration file. |
+| `-ConfigName` | Loads `Assign-SubscriptionRoleToServicePrincipal.<Name>.json` from the script directory. |
+| `-ConfigDir` | Overrides the configuration directory. |
+| `-SubscriptionId` | Selects the subscription; otherwise uses the current Azure context. Selecting a subscription changes the current Az context, including with `-WhatIf`. |
+| `-Role` | RBAC role name; defaults to `Contributor`. |
+| `-ObjectId` | Service principal object ID; takes precedence over AppId and DisplayName. |
+| `-AppId` | Service principal application ID; takes precedence over DisplayName. |
+| `-DisplayName` | Service principal display name; must resolve uniquely. |
+| `-WhatIf` | Previews the role assignment without creating it. |
+
+Specify at least one principal identifier. Explicit parameters override values in
+the configuration; an explicit principal identifier overrides the configured
+principal. Copy `Assign-SubscriptionRoleToServicePrincipal.template.json` to
+`Assign-SubscriptionRoleToServicePrincipal.<Name>.json` and fill in the values.
+Do not commit populated configuration files.
+
+```powershell
+.\azure\iam\Assign-SubscriptionRoleToServicePrincipal.ps1 -ConfigName myapp -WhatIf
+
+.\azure\iam\Assign-SubscriptionRoleToServicePrincipal.ps1 `
+    -SubscriptionId '<subscription-id>' -ObjectId '<service-principal-object-id>' -Role 'Reader'
 ```
 
 ---
